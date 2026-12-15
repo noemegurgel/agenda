@@ -68,6 +68,15 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .upcoming h4{font-size:.75rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:0 0 8px}
 .up{display:flex;gap:10px;font-size:.88rem;padding:6px 0;border-bottom:1px solid var(--line);cursor:pointer;background:none;border-left:0;border-right:0;border-top:0;border-radius:0;width:100%;text-align:left}
 .up b{font-variant-numeric:tabular-nums;font-weight:500;color:var(--muted);min-width:78px}
+.up span strong{font-weight:600;color:inherit}
+.addrbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:-4px 0 6px}
+.addrbar .busca{padding:5px 12px;font-size:.8rem}
+.addrbar .meta a{color:var(--accent);font-weight:600}
+.addrres{display:flex;flex-direction:column;gap:6px;margin:0 0 10px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.addrres .ttl{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.addrres button{text-align:left;padding:8px 10px;font-size:.85rem;white-space:normal}
+.addrres button small{display:block;color:var(--muted);font-size:.72rem;margin-top:2px}
+.meta strong.svc{font-weight:600;color:var(--fg)}
 .notice{font-size:.85rem;padding:10px 12px;border-radius:8px;background:var(--accent-soft);margin-bottom:14px}
 .modal{position:fixed;inset:0;background:rgb(0 0 0 / .45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
 .sheet{background:var(--surface);border-radius:12px;width:100%;max-width:440px;padding:18px;display:flex;flex-direction:column;gap:12px;max-height:90vh;overflow:auto}
@@ -91,7 +100,7 @@ h2.sec{font-family:var(--body);font-weight:600;font-size:1.25rem;letter-spacing:
 .bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
 .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:20px;align-items:start}
 @media (max-width:820px){.split{grid-template-columns:1fr}}
-.search{width:100%}
+.search{width:100%;box-sizing:border-box}
 .clist{display:flex;flex-direction:column;max-height:70vh;overflow:auto;margin-top:10px}
 .crow{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 8px;border-radius:8px;border:1px solid transparent;background:none;text-align:left;width:100%}
 .crow:hover{border-color:var(--line)}
@@ -214,6 +223,7 @@ table.t button.mini{padding:3px 8px;font-size:.75rem}
 @media (max-width:820px){.xadd{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.xadd #xDesc{grid-column:1/-1}}
 .aviso{background:#fbeee0;border:1px solid #e9c9a3;color:#6b4320;border-radius:10px;padding:10px 12px;font-size:.88rem}
 .aviso ul{margin:6px 0;padding-left:18px}
+a.wa{color:var(--accent);font-weight:600}
 /* Desmontagem */
 .mk.dm{background:transparent!important;border:1.5px solid var(--accent);box-sizing:border-box;width:7px;height:7px}
 .ev.dm{background:var(--bg);border-style:dashed;border-left-style:solid}
@@ -311,7 +321,7 @@ table.t button.mini{padding:3px 8px;font-size:.75rem}
   <div class="view" id="v-clientes" hidden>
     <div class="split">
       <section class="panel">
-        <div class="bar"><h2 class="sec">Clientes</h2><span class="meta" id="cCount"></span></div>
+        <div class="bar"><div><h2 class="sec">Clientes</h2><span class="meta" id="cCount"></span></div><button class="primary" id="cNew">+ Novo cliente</button></div>
         <input class="search" id="cSearch" placeholder="Buscar pelo nome" aria-label="Buscar cliente">
         <div class="clist" id="cList"></div>
       </section>
@@ -388,17 +398,20 @@ table.t button.mini{padding:3px 8px;font-size:.75rem}
   <div class="view" id="v-orcamentos" hidden>
     <div class="split">
       <section class="panel stack">
-        <div class="bar"><h2 class="sec" id="oTitle">Novo orçamento</h2><button id="oNew">Limpar</button></div>
-        <div class="row"><label>Nome da cliente<input id="oClient" list="clientNames" maxlength="120"></label><label>Telefone<input id="oPhone" inputmode="tel" maxlength="40"></label></div>
-        <div class="row"><label>Data do evento<input type="date" id="oDate"></label><label>Local do evento<input id="oPlace" maxlength="120"></label></div>
+        <div class="bar"><div><h2 class="sec" id="oTitle">Novo orçamento</h2><span class="meta" id="oAuto">Salvo automaticamente enquanto você preenche.</span></div><button id="oNew">+ Novo orçamento</button></div>
+        <div class="row"><label>Cliente<select id="oCliSel"></select></label><label>Telefone / WhatsApp<input id="oPhone" inputmode="tel" maxlength="40"></label></div>
+        <label id="oCliWrap" hidden>Nome do novo cliente<input id="oClient" maxlength="120" placeholder="Fica salvo na aba Clientes"></label>
+        <div class="meta" id="oCliHint" hidden></div>
+        <div class="row"><label>Data do evento<input type="date" id="oDate"></label><label>Local do evento<input id="oPlace" list="localNames" maxlength="120"></label></div>
         <label>Endereço<input id="oAddr" maxlength="300"></label>
+        <div class="addrbar" data-p="oPlace" data-a="oAddr"><button type="button" class="busca" data-busca>Procurar endereço</button><span class="meta" data-res></span></div><div class="addrres" hidden></div>
         <label>Adicionar da tabela de preços<select id="oProd"><option value="">Escolher produto…</option></select></label>
         <div class="items" id="oItems"></div>
         <button id="oAddFree" style="align-self:flex-start">+ Item avulso</button>
         <div class="row"><label>Frete (R$)<input id="oFrete" inputmode="decimal" placeholder="0,00"></label><label>Desconto (R$)<input id="oDesc" inputmode="decimal" placeholder="0,00"></label></div>
         <label>Observações para a cliente<textarea id="oObs" rows="3">Para reservar a data é necessário o pagamento de um sinal.</textarea></label>
         <div class="total"><span>Total</span><span id="oTotal">R$ 0,00</span></div>
-        <div class="btns"><button class="primary" id="oSave">Salvar orçamento</button><button id="oPdf">Baixar PDF</button><button id="oCopy">Copiar texto para WhatsApp</button></div>
+        <div class="btns"><button class="primary" id="oPdf">Baixar PDF</button><button id="oCopy">Copiar texto para WhatsApp</button></div>
         <div class="meta" id="oMsg" hidden></div>
         <div class="preview" id="oPreview"></div>
       </section>
@@ -442,6 +455,23 @@ table.t button.mini{padding:3px 8px;font-size:.75rem}
   </form>
 </div>
 
+<div class="modal" id="nModal" hidden>
+  <form class="sheet" id="nForm">
+    <h3>Novo cliente</h3>
+    <label>Nome do cliente<input id="nNome" required maxlength="120" placeholder="Ex.: La Maison"></label>
+    <div class="row"><label>Telefone / WhatsApp<input id="nTel" inputmode="tel" maxlength="40"></label><label>Instagram<input id="nInsta" maxlength="60"></label></div>
+    <div class="row"><label>E-mail<input id="nEmail" type="email" maxlength="120"></label><label>CPF/CNPJ<input id="nDoc" maxlength="30"></label></div>
+    <label>Endereço do cliente<input id="nEnd" maxlength="200" placeholder="Usado no contrato"></label>
+    <div class="grp" style="margin:6px 0 0">Local de evento de costume (opcional)</div>
+    <label>Local do evento<input id="nLocal" list="localNames" maxlength="120" placeholder="Ex.: Buffet La Maison"></label>
+    <label>Endereço do evento<textarea id="nLocalEnd" rows="2" maxlength="300" placeholder="Rua, número, bairro, cidade"></textarea></label>
+    <div class="addrbar" data-p="nLocal" data-a="nLocalEnd"><button type="button" class="busca" data-busca>Procurar endereço</button><span class="meta" data-res></span></div><div class="addrres" hidden></div>
+    <label>Observações<textarea id="nObs" rows="2" maxlength="1000"></textarea></label>
+    <div class="aviso" id="nMsg" hidden></div>
+    <div class="btns"><span></span><div style="display:flex;gap:8px"><button type="button" id="nCancel">Cancelar</button><button class="primary" type="submit">Salvar cliente</button></div></div>
+  </form>
+</div>
+
 <div class="modal" id="kModal" hidden>
   <form class="sheet" id="kForm" style="max-width:520px">
     <h3>Contrato de prestação de serviço</h3>
@@ -474,6 +504,7 @@ table.t button.mini{padding:3px 8px;font-size:.75rem}
     <h3 id="lTitle">Local</h3>
     <label>Nome do local<input id="lNome" required maxlength="120"></label>
     <label>Endereço<textarea id="lEnd" rows="2" maxlength="300" placeholder="Rua, número, bairro"></textarea></label>
+    <div class="addrbar" data-p="lNome" data-a="lEnd"><button type="button" class="busca" data-busca>Procurar endereço</button><span class="meta" data-res></span></div><div class="addrres" hidden></div>
     <label>Região / bairro<input id="lReg" list="regNames" maxlength="60" placeholder="Ex.: Maraponga"></label>
     <label>Outros nomes usados na agenda<input id="lAli" maxlength="400" placeholder="Separe por vírgula. Ex.: Milano, Buffet Spazio Milano"></label>
     <label>Observações de montagem<textarea id="lObs" rows="2" maxlength="500" placeholder="Ex.: entrada pelos fundos, falar com o responsável, montar 2h antes"></textarea></label>
@@ -491,9 +522,12 @@ table.t button.mini{padding:3px 8px;font-size:.75rem}
     <label>Serviço<input id="fTitle" required maxlength="200" placeholder="Ex.: Arco de cerejeira"></label>
     <label>Data do evento<input type="date" id="fDate" required></label>
     <div class="row"><label>Hora da montagem<input type="time" id="fMont"></label><label>Hora do evento<input type="time" id="fTime"></label></div>
-    <label>Nome da cliente<input id="fClient" list="clientNames" maxlength="120"></label>
+    <div class="row"><label>Cliente<select id="fCliSel"></select></label><label>Telefone / WhatsApp<input id="fTel" inputmode="tel" maxlength="40"></label></div>
+    <label id="fCliWrap" hidden>Nome do novo cliente<input id="fClient" maxlength="120" placeholder="Fica salvo na aba Clientes"></label>
+    <div class="meta" id="fCliHint" hidden></div>
     <label>Local do evento<input id="fPlace" list="localNames" maxlength="120" placeholder="Ex.: Spazio Milano"></label>
     <label>Endereço do evento<textarea id="fAddr" rows="2" maxlength="300" placeholder="Rua, número, bairro, cidade"></textarea></label>
+    <div class="addrbar" data-p="fPlace" data-a="fAddr"><button type="button" class="busca" data-busca>Procurar endereço</button><span class="meta" data-res></span></div><div class="addrres" hidden></div>
     <div class="row">
       <label>Valor (R$)<input id="fValue" inputmode="decimal" placeholder="0,00"></label>
       <label>Pagamento<select id="fPay"><option value="pendente">Não pago</option><option value="pago">Pago</option><option value="parcial">Pago em parte (rateado)</option></select></label>
@@ -530,6 +564,8 @@ const brl=v=>Number(v||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL
 const numTxt=v=>v==null||v===""?"":Number(v).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
 function money(s){s=String(s??"").replace(/[R$\s]/g,"");if(!s)return null;if(s.includes(","))s=s.replace(/\./g,"").replace(",",".");else if(!/\.\d{1,2}$/.test(s))s=s.replace(/\./g,"");const n=Number(s);return isFinite(n)?n:null}
 const newId=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function waLink(t){let d=String(t||"").split(/ e |\/|,/)[0].replace(/\D/g,"");if(d.length<10)return"";if(!d.startsWith("55")||d.length<=11)d="55"+d;return"https://wa.me/"+d}
+function telCli(nome){const t=cliInfo(nome).tel;if(!t)return"";const w=waLink(t);return " · "+(w?`<a class="wa" href="${w}" target="_blank" rel="noopener">${esc(t)}</a>`:esc(t))}
 const slug=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const fdate=d=>d?new Date(d+"T12:00").toLocaleDateString("pt-BR"):"";
 const isCancel=e=>!!e.cancel||/cancelad/i.test(e.notes||"");
@@ -550,13 +586,26 @@ let db=null;
 async function put(coll,id,data){
   store[coll]=store[coll].filter(x=>x.id!==id).concat({...data,id});
   if(!db){renderView();return true}
-  try{await db.collection(coll).doc(id).set(data);return true}catch(err){showErr(err);return false}
+  if(db===sbDb&&filaLer().length){filaAdd("set",coll,id,data);filaEnviar();return true}
+  try{await comRetry(()=>db.collection(coll).doc(id).set(data));okSalvo();return true}catch(err){if(db===sbDb&&errRede(err)){filaAdd("set",coll,id,data);return true}showErr(err);if(db===sbDb)carregar(coll);return false}
 }
 async function del(coll,id){
   if(!db){store[coll]=store[coll].filter(x=>x.id!==id);renderView();return}
-  try{await db.collection(coll).doc(id).delete()}catch(err){showErr(err)}
+  store[coll]=store[coll].filter(x=>x.id!==id);
+  if(db===sbDb&&filaLer().length){filaAdd("del",coll,id,null);filaEnviar();renderView();return}
+  try{await comRetry(()=>db.collection(coll).doc(id).delete());okSalvo()}catch(err){if(db===sbDb&&errRede(err)){filaAdd("del",coll,id,null);renderView();return}showErr(err);if(db===sbDb)carregar(coll)}
 }
-function showErr(err){const n=$("notice");n.hidden=false;
+const espera=ms=>new Promise(r=>setTimeout(r,ms));
+function errAuth(e){return e?.status===401||/PGRST30|jwt|token/i.test((e?.code||"")+" "+(e?.message||""))}
+function errRede(e){return !e?.code||/fetch|network|load failed|timeout/i.test(e?.message||"")}
+async function comRetry(fn){try{return await fn()}catch(e){
+  if(sb&&errAuth(e)){await sb.auth.refreshSession().catch(()=>{});return await fn()}
+  if(errRede(e)){await espera(1500);await sb?.auth.getSession().catch(()=>{});return await fn()}
+  throw e}}
+let errAtivo=false;
+function okSalvo(){if(errAtivo){$("notice").hidden=true;errAtivo=false}}
+function showErr(err){const n=$("notice");n.hidden=false;errAtivo=true;n.title="Toque para fechar";n.onclick=()=>{n.hidden=true;errAtivo=false};
+  setTimeout(()=>{if(n.isConnected&&n.querySelector)n.insertAdjacentHTML("beforeend",`<div class="meta" style="margin-top:4px;font-size:.72rem">Não foi salvo. Toque para fechar. Detalhe: ${esc(String(err?.code||err?.status||"")+" "+String(err?.message||"").slice(0,120))}</div>`)},0);
   n.textContent=err?.code==="42501"||/row-level security/i.test(err?.message||"")?"Seu perfil não pode alterar esta informação.":err?.code==="quota_exceeded"?"O armazenamento está cheio. Exclua itens antigos para liberar espaço.":"Não foi possível salvar agora. Verifique a internet e tente de novo."}
 function setSync(on,txt){$("dot").classList.toggle("on",on);$("syncTxt").textContent=txt}
 function precosOrdenados(){return store.precos.slice().sort((a,b)=>(a.gOrdem??99)-(b.gOrdem??99)||(a.grupo||"").localeCompare(b.grupo||"")||(a.ordem??999)-(b.ordem??999)||(a.nome||"").localeCompare(b.nome||""))}
@@ -588,7 +637,7 @@ const ddm=d=>new Date(d+"T12:00").toLocaleDateString("pt-BR",{day:"2-digit",mont
 function dmCard(e,d){return `
   <div class="ev dm ${d.feita?"done":""}" style="--c:var(--accent)">
     <div class="time">${d.time||"—"}</div>
-    <div><div class="t"><span class="tipo d">Desmontagem</span> ${esc(e.title)}</div>${e.client?`<div class="meta">Cliente: ${esc(e.client)}</div>`:""}${e.place?`<div class="meta">${esc(e.place)}</div>`:""}<div class="meta">Montado em ${ddm(e.date)} · ${d.feita?`<span class="st-ok">Desmontado</span>`:`<span class="st-pend">Pendente</span>`}</div></div>
+    <div><div class="t"><span class="tipo d">Desmontagem</span> ${esc(e.client||e.title)}</div>${e.client?`<div class="meta"><strong class="svc">${esc(e.title)}</strong>${telCli(e.client)}</div>`:""}${e.place?`<div class="meta">${esc(e.place)}</div>`:""}<div class="meta">Montado em ${ddm(e.date)} · ${d.feita?`<span class="st-ok">Desmontado</span>`:`<span class="st-pend">Pendente</span>`}</div></div>
     <div class="acts"><button data-dmok="${e.id}" aria-label="${d.feita?"Desfazer desmontagem":"Marcar desmontado"}">${d.feita?"↺":"✓"}</button><button data-edit="${e.id}">Editar</button></div>
   </div>`}
 function renderAgenda(){
@@ -609,18 +658,18 @@ function renderAgenda(){
   $("dayCount").textContent=items.length?items.length+(items.length>1?" itens":" item"):"";
   $("list").innerHTML=items.length?items.map(x=>x.h).join(""):`<div class="empty">Nada marcado para este dia. Toque em “+ Novo serviço” para adicionar.</div>`;
   const lim=new Date();lim.setDate(lim.getDate()+7);const L=iso(lim);
-  const up=[...events.filter(e=>e.date>=today&&e.date<=L&&!e.done&&!isCancel(e)).map(e=>({date:e.date,t:e.mont||e.time,txt:esc(e.title)+(e.client?" · "+esc(e.client):"")})),
-    ...dms.filter(x=>!x.d.feita&&x.d.date>=today&&x.d.date<=L).map(x=>({date:x.d.date,t:x.d.time,txt:`<span class="tipo d">Desm.</span> ${esc(x.e.title)}${x.e.client?" · "+esc(x.e.client):""}`}))]
+  const up=[...events.filter(e=>e.date>=today&&e.date<=L&&!e.done&&!isCancel(e)).map(e=>({date:e.date,t:e.mont||e.time,txt:(e.client?"<strong>"+esc(e.client)+"</strong> · ":"")+"<strong>"+esc(e.title)+"</strong>"})),
+    ...dms.filter(x=>!x.d.feita&&x.d.date>=today&&x.d.date<=L).map(x=>({date:x.d.date,t:x.d.time,txt:`<span class="tipo d">Desm.</span> ${x.e.client?"<strong>"+esc(x.e.client)+"</strong> · ":""}<strong>${esc(x.e.title)}</strong>`}))]
     .sort((a,b)=>(a.date+(a.t||"99")).localeCompare(b.date+(b.t||"99"))).slice(0,10);
   $("upcoming").innerHTML=up.length?up.map(x=>`<button class="up" data-go="${x.date}"><b>${ddm(x.date)} ${x.t||""}</b><span>${x.txt}</span></button>`).join(""):`<div class="empty">Sem serviços na próxima semana.</div>`;
   const pend=dms.filter(x=>!x.d.feita&&x.d.date<=today).sort((a,b)=>a.d.date.localeCompare(b.d.date));
   $("pendLbl").textContent="Desmontagens pendentes"+(pend.length?` (${pend.length})`:"");
-  $("pend").innerHTML=pend.length?pend.map(x=>`<div style="display:flex;gap:6px;align-items:center"><button class="up ${x.d.date<today?"late":""}" data-go="${x.d.date}" style="flex:1;min-width:0"><b>${ddm(x.d.date)} ${x.d.time||""}</b><span>${esc(x.e.title)}${x.e.place?" · "+esc(cleanPlace(x.e.place)):""}</span></button><button data-dmok="${x.e.id}" aria-label="Marcar desmontado" style="padding:4px 9px">✓</button></div>`).join(""):`<div class="empty">Nenhuma desmontagem atrasada.</div>`;
+  $("pend").innerHTML=pend.length?pend.map(x=>`<div style="display:flex;gap:6px;align-items:center"><button class="up ${x.d.date<today?"late":""}" data-go="${x.d.date}" style="flex:1;min-width:0"><b>${ddm(x.d.date)} ${x.d.time||""}</b><span>${x.e.client?"<strong>"+esc(x.e.client)+"</strong> · ":""}<strong>${esc(x.e.title)}</strong>${x.e.place?" · "+esc(cleanPlace(x.e.place)):""}</span></button><button data-dmok="${x.e.id}" aria-label="Marcar desmontado" style="padding:4px 9px">✓</button></div>`).join(""):`<div class="empty">Nenhuma desmontagem atrasada.</div>`;
 }
 function evCard(e){const d=desm(e);return `
   <div class="ev ${e.done?"done":""}" style="--c:var(--c-${e.cat||"trabalho"})">
     <div class="time">${e.mont||e.time||"—"}</div>
-    <div><div class="t">${esc(e.title)}</div>${e.mont||e.time?`<div class="meta">${[e.mont?"Montagem "+e.mont:"",e.time?"Evento "+e.time:""].filter(Boolean).join(" · ")}</div>`:""}${e.client?`<div class="meta">Cliente: ${esc(e.client)}</div>`:""}${e.place?`<div class="meta">${esc(e.place)}</div>`:""}${e.addr?`<div class="meta">${esc(e.addr)}</div>`:""}${payTxt(e)?`<div class="meta">${payTxt(e)}</div>`:""}${e.notes?`<div class="meta">${esc(e.notes)}</div>`:""}${comissao(e)?`<div class="meta">Fechado por ${esc(fNome(e.com.fid))} · comissão ${brl(comissao(e))}${e.com.pago?" (paga)":""}</div>`:""}${(e.equipe||[]).length?`<div class="meta">Equipe: ${e.equipe.map(id=>esc(fNome(id))).join(", ")}</div>`:""}${isCancel(e)?"":`<div class="meta">${d?`Desmontagem: ${ddm(d.date)}${d.time?" às "+d.time:""} · ${d.feita?`<span class="st-ok">feita</span>`:`<span class="st-pend">pendente</span>`}`:"Sem desmontagem"}</div>`}</div>
+    <div><div class="t">${esc(e.client||e.title)}</div>${e.client?`<div class="meta"><strong class="svc">${esc(e.title)}</strong>${telCli(e.client)}</div>`:""}${e.mont||e.time?`<div class="meta">${[e.mont?"Montagem "+e.mont:"",e.time?"Evento "+e.time:""].filter(Boolean).join(" · ")}</div>`:""}${e.place?`<div class="meta">${esc(e.place)}</div>`:""}${e.addr?`<div class="meta">${esc(e.addr)}</div>`:""}${payTxt(e)?`<div class="meta">${payTxt(e)}</div>`:""}${e.notes?`<div class="meta">${esc(e.notes)}</div>`:""}${comissao(e)?`<div class="meta">Fechado por ${esc(fNome(e.com.fid))} · comissão ${brl(comissao(e))}${e.com.pago?" (paga)":""}</div>`:""}${(e.equipe||[]).length?`<div class="meta">Equipe: ${e.equipe.map(id=>esc(fNome(id))).join(", ")}</div>`:""}${isCancel(e)?"":`<div class="meta">${d?`Desmontagem: ${ddm(d.date)}${d.time?" às "+d.time:""} · ${d.feita?`<span class="st-ok">feita</span>`:`<span class="st-pend">pendente</span>`}`:"Sem desmontagem"}</div>`}</div>
     <div class="acts"><button data-done="${e.id}" aria-label="Marcar como feito">${e.done?"↺":"✓"}</button><button data-edit="${e.id}">Editar</button><button data-kev="${e.id}">Contrato</button></div>
   </div>`}
 function gotoDay(d){sel=d;viewM=new Date(d+"T12:00");viewM.setDate(1)}
@@ -642,7 +691,7 @@ function openForm(ev,pre){
   $("fProd").innerHTML=`<option value="">Escolher (opcional)</option>`+precosOptions();$("fProd").value="";autoTitle="";
   $("fTitle").value=ev.title||"";$("fDate").value=ev.date||sel;$("fTime").value=ev.time||"";$("fMont").value=ev.mont||"";
   $("fPlace").value=ev.place||"";$("fNotes").value=ev.notes||"";
-  $("fClient").value=ev.client||"";$("fAddr").value=ev.addr||"";$("fValue").value=numTxt(ev.value);
+  addrLimpa("modal");$("fClient").value=ev.client||"";$("fTel").value=cliInfo(ev.client).tel||"";$("fCliHint").hidden=true;cliSelMonta(ev.client);$("fAddr").value=ev.addr||"";$("fValue").value=numTxt(ev.value);
   $("fPay").value=ev.pay||"pendente";$("fPaid").value=numTxt(ev.paid);$("paidWrap").hidden=$("fPay").value!=="parcial";
   $("fCancel").checked=!!ev.cancel;
   const dd=editing?(ev.desm||(desm(ev)??{nao:true})):{};
@@ -689,6 +738,7 @@ $("form").onsubmit=async e=>{
     w.scrollIntoView({block:"nearest"});return}
   closeForm();if(view==="agenda")gotoDay(ev.date);
   await saveEv(ev);
+  await cliSync(ev.client,{tel:$("fTel").value.trim()});
 };
 let avisoOk="";
 /* mesmo dia e mesma cliente, ou mesmo local no mesmo horário de montagem */
@@ -702,8 +752,88 @@ $("delBtn").onclick=async()=>{
 };
 async function saveEv(ev){const {id,...data}=ev;await put("eventos",id,{...data,id})}
 
+/* ---------- ENDEREÇO DO BUFFET ---------- */
+/* procura no que já está na agenda: locais, serviços anteriores e fichas de clientes */
+function enderecosConhecidos(nome){const k=slug(cleanPlace(nome));if(!k)return[];const out=[],viu=new Set();
+  const add=(end,fonte)=>{end=String(end||"").trim();const s=slug(end);if(!end||viu.has(s))return;viu.add(s);out.push({end,fonte})};
+  for(const l of store.locais)if([l.nome,...(l.aliases||[])].some(n=>slug(cleanPlace(n))===k))add(l.endereco,"Cadastro de locais");
+  for(const e of sorted(store.eventos).reverse())if(slug(cleanPlace(e.place))===k)add(e.addr,"Usado no serviço de "+ddm(e.date)+(e.client?" ("+e.client+")":""));
+  for(const c of store.clientes)if(slug(cleanPlace(c.local))===k)add(c.localEnd,"Ficha de "+c.nome);
+  if(!out.length)for(const l of store.locais){const n=slug(cleanPlace(l.nome));if(n&&(n.includes(k)||k.includes(n))&&k.length>3)add(l.endereco,"Cadastro de locais: "+l.nome)}
+  return out}
+function mapsBusca(nome){return "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(cleanPlace(nome)+" Fortaleza CE")}
+function addrLimpa(id){$(id)?.querySelectorAll(".addrbar").forEach(b=>{b.querySelector("[data-res]").textContent="";b.nextElementSibling.hidden=true})}
+function addrUi(bar){return{bar,pl:$(bar.dataset.p),ad:$(bar.dataset.a),res:bar.querySelector("[data-res]"),box:bar.nextElementSibling}}
+function addrMarca(u,txt,link){u.res.innerHTML=esc(txt)+(link?` · <a href="${mapsBusca(u.pl.value)}" target="_blank" rel="noopener">Abrir no Google Maps</a>`:"")}
+function addrUsa(u,end,fonte){u.ad.value=end;u.box.hidden=true;addrMarca(u,"Endereço: "+fonte+".");u.ad.dispatchEvent(new Event("input",{bubbles:true}));u.ad.dispatchEvent(new Event("change",{bubbles:true}))}
+/* ao escolher o local, preenche sozinho se o endereço estiver vazio */
+document.addEventListener("change",e=>{const bar=document.querySelector(`.addrbar[data-p="${e.target.id}"]`);if(!bar)return;const u=addrUi(bar);
+  u.box.hidden=true;u.res.textContent="";if(!u.pl.value.trim()||u.ad.value.trim())return;
+  const r=enderecosConhecidos(u.pl.value);if(r.length)addrUsa(u,r[0].end,r[0].fonte)});
+document.addEventListener("click",async e=>{
+  const pick=e.target.closest(".addrres [data-end]");if(pick){addrUsa(addrUi(pick.parentElement.previousElementSibling),pick.dataset.end,pick.dataset.fonte);return}
+  const b=e.target.closest("[data-busca]");if(!b)return;const u=addrUi(b.parentElement);const nome=u.pl.value.trim();
+  if(!nome){addrMarca(u,"Escreva o nome do local primeiro.");u.pl.focus();return}
+  const conhecidos=enderecosConhecidos(nome);
+  const item=r=>`<button type="button" data-end="${esc(r.end)}" data-fonte="${esc(r.fonte)}">${esc(r.end)}<small>${esc(r.fonte)}</small></button>`;
+  const mostra=(internet,status)=>{u.box.hidden=false;u.box.innerHTML=(conhecidos.length?`<div class="ttl">Já usados na agenda</div>`+conhecidos.map(item).join(""):"")+
+    `<div class="ttl">Na internet</div>`+(status?`<div class="meta">${status}</div>`:internet.map(item).join(""))+
+    `<div class="meta">Não está aqui? <a class="wa" href="${mapsBusca(nome)}" target="_blank" rel="noopener">Procurar "${esc(cleanPlace(nome))}" no Google Maps</a> e copie o endereço.</div>`};
+  mostra([],"Procurando…");addrMarca(u,"Toque no endereço certo para usar.");
+  let net=[];try{const ctl=new AbortController();setTimeout(()=>ctl.abort(),8000);
+    const r=await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=5&countrycodes=br&accept-language=pt-BR&viewbox=-38.75,-3.6,-38.3,-4.0&q="+encodeURIComponent(cleanPlace(nome)+", Fortaleza, Ceará"),{signal:ctl.signal});
+    const j=await r.json();net=j.map(x=>{const a=x.address||{};const rua=[a.road,a.house_number].filter(Boolean).join(", ");
+      const end=[rua,a.suburb||a.neighbourhood||a.city_district,a.city||a.town||a.municipality].filter(Boolean).join(" - ")||x.display_name;
+      return{end:end+(a.state==="Ceará"?" - CE":""),fonte:(x.name||x.display_name.split(",")[0])+" · OpenStreetMap"}}).filter(x=>x.end)}
+  catch{mostra([],"Sem internet ou a busca não respondeu agora.");return}
+  mostra(net,net.length?"":"Nada encontrado na internet com esse nome.")});
+
 /* ---------- CLIENTES ---------- */
 let selC=null;
+function cliInfo(nome){const k=slug(nome);return k?store.clientes.find(c=>c.id===k)||{}:{}}
+/* garante a ficha da cliente e atualiza só os campos preenchidos */
+async function cliSync(nome,campos){nome=String(nome||"").trim();const k=slug(nome);if(!k)return;
+  const old=store.clientes.find(c=>c.id===k);if(!old&&!Object.values(campos).some(Boolean))return;const {id:_,...d}=old||{};const novo={...d,nome:d.nome||nome};
+  for(const [f,v] of Object.entries(campos))if(v)novo[f]=v;
+  if(old&&Object.keys(novo).every(f=>novo[f]===old[f]))return;
+  await put("clientes",k,novo)}
+/* preenche telefone, local e endereço quando a cliente já tem cadastro */
+function cliPreenche(nomeId,map,hintId){const c=cliInfo($(nomeId).value);if(!c.id){if(hintId)$(hintId).hidden=true;return}
+  const ok=[];for(const [campo,inp] of Object.entries(map)){const el=$(inp);if(c[campo]&&!el.value.trim()){el.value=c[campo];ok.push(campo)}}
+  if(hintId){const h=$(hintId);h.hidden=!ok.length;h.textContent="Dados puxados do cadastro de "+c.nome+"."}}
+$("fClient").addEventListener("change",()=>cliPreenche("fClient",{tel:"fTel",local:"fPlace",localEnd:"fAddr"},"fCliHint"));
+/* lista suspensa de clientes no Novo serviço */
+/* lista suspensa de clientes (Novo serviço e Orçamento) */
+const CLI_UI={f:{sel:"fCliSel",wrap:"fCliWrap",nome:"fClient",tel:"fTel",local:"fPlace",end:"fAddr",hint:"fCliHint"},
+  o:{sel:"oCliSel",wrap:"oCliWrap",nome:"oClient",tel:"oPhone",local:"oPlace",end:"oAddr",hint:"oCliHint"}};
+function cliSelMonta(nome,q="f"){const u=CLI_UI[q],k=slug(nome);const l=clientesLista().slice().sort((a,b)=>a.nome.localeCompare(b.nome,"pt-BR"));
+  $(u.sel).innerHTML=`<option value="">Escolher cliente…</option><option value="__novo">+ Novo cliente (digitar nome)</option>`+l.map(c=>`<option value="${c.id}">${esc(c.nome)}</option>`).join("");
+  const tem=l.some(c=>c.id===k);$(u.sel).value=!k?"":tem?k:"__novo";$(u.wrap).hidden=!(k&&!tem)}
+function cliSelMuda(q){const u=CLI_UI[q],v=$(u.sel).value;
+  if(v==="__novo"){$(u.wrap).hidden=false;$(u.nome).value="";$(u.tel).value="";$(u.hint).hidden=true;$(u.nome).focus();return}
+  $(u.wrap).hidden=true;const c=clientesLista().find(x=>x.id===v);$(u.nome).value=c?c.nome:"";
+  const i=c?c.info||{}:{};$(u.tel).value=i.tel||"";
+  if(i.local)$(u.local).value=i.local;if(i.localEnd)$(u.end).value=i.localEnd;
+  const h=$(u.hint);h.hidden=!(i.tel||i.local||i.localEnd);h.textContent=c?"Dados puxados do cadastro de "+c.nome+".":""}
+$("fCliSel").onchange=()=>cliSelMuda("f");
+$("oCliSel").onchange=()=>{cliSelMuda("o");readOrc();updOrc()};
+$("oClient").addEventListener("change",()=>{cliPreenche("oClient",{tel:"oPhone",local:"oPlace",localEnd:"oAddr"});readOrc();updOrc()});
+const closeN=()=>{$("nModal").hidden=true};
+$("cNew").onclick=()=>{addrLimpa("nModal");["nNome","nTel","nInsta","nEmail","nDoc","nEnd","nLocal","nLocalEnd","nObs"].forEach(i=>$(i).value="");$("nMsg").hidden=true;$("nMsg").dataset.k="";$("nModal").hidden=false;$("nNome").focus()};
+$("nCancel").onclick=closeN;
+$("nModal").onclick=e=>{if(e.target.id==="nModal")closeN()};
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("nModal").hidden)closeN()});
+$("nForm").onsubmit=async e=>{e.preventDefault();
+  const nome=$("nNome").value.trim(),k=slug(nome);if(!k)return;
+  const existe=clientesLista().find(c=>c.id===k);
+  if(existe&&$("nMsg").dataset.k!==k){$("nMsg").dataset.k=k;$("nMsg").hidden=false;
+    $("nMsg").innerHTML=`<b>${esc(existe.nome)}</b> já está cadastrada${existe.evs.length?` (${existe.evs.length} ${existe.evs.length===1?"evento":"eventos"})`:""}. Se salvar, os campos preenchidos aqui atualizam a ficha dela. Clique em <b>Salvar cliente</b> de novo para confirmar.`;return}
+  const v=i=>$(i).value.trim();
+  const old=store.clientes.find(c=>c.id===k);const {id:_,...d}=old||{};
+  const novo={...d,nome:existe?.nome||nome};
+  const campos={tel:v("nTel"),insta:v("nInsta"),email:v("nEmail"),doc:v("nDoc"),end:v("nEnd"),local:v("nLocal"),localEnd:v("nLocalEnd"),obs:v("nObs")};
+  for(const [f,x] of Object.entries(campos))if(x)novo[f]=x;
+  if(await put("clientes",k,novo)){$("nMsg").dataset.k="";closeN();selC=k;$("cSearch").value="";renderClientes()}};
 function clientesLista(){
   const map={};
   for(const e of store.eventos){const k=slug(e.client);if(!k)continue;(map[k]??={id:k,nome:e.client.trim(),evs:[]}).evs.push(e)}
@@ -718,23 +848,38 @@ function renderClientes(){
   $("cList").innerHTML=l.length?l.map(c=>`<button class="crow ${c.id===selC?"sel":""}" data-c="${c.id}"><span><span class="nm">${esc(c.nome)}</span><br><span class="meta">${c.evs.length} ${c.evs.length===1?"evento":"eventos"}${c.ult?" · último em "+fdate(c.ult):""}</span></span>${c.falta>0?`<span class="pay pendente">falta ${brl(c.falta)}</span>`:""}</button>`).join(""):`<div class="empty">Nenhuma cliente encontrada.</div>`;
   const c=all.find(x=>x.id===selC);
   if(!c){$("cDetail").innerHTML=`<div class="empty">Escolha uma cliente na lista para ver os dados e o histórico de eventos.</div>`;return}
-  const info=c.info||{};
+  const info=c.info||{};$("cDetail").dataset.cid=c.id;
   $("cDetail").innerHTML=`<div class="stack">
     <h2 class="sec">${esc(c.nome)}</h2>
     <div class="stats"><div class="stat"><div class="k">Eventos</div><div class="v">${c.evs.length}</div></div><div class="stat"><div class="k">Total</div><div class="v">${brl(c.total)}</div></div><div class="stat ${c.falta>0?"warn":""}"><div class="k">A receber</div><div class="v">${brl(c.falta)}</div></div></div>
     <div class="row"><label>Telefone / WhatsApp<input id="ciPhone" value="${esc(info.tel)}" inputmode="tel" maxlength="40"></label><label>Instagram<input id="ciInsta" value="${esc(info.insta)}" maxlength="60"></label></div>
+    ${waLink(info.tel)?`<div><a class="wa" href="${waLink(info.tel)}" target="_blank" rel="noopener">Abrir conversa no WhatsApp</a></div>`:""}
+    <div class="row"><label>E-mail<input id="ciEmail" type="email" value="${esc(info.email)}" maxlength="120"></label><label>CPF/CNPJ<input id="ciDoc" value="${esc(info.doc)}" maxlength="30"></label></div>
+    <label>Endereço do cliente<input id="ciEnd" value="${esc(info.end)}" maxlength="200" placeholder="Usado no contrato"></label>
+    <div class="row"><label>Local de evento de costume<input id="ciLocal" list="localNames" value="${esc(info.local)}" maxlength="120"></label><label>Endereço do evento<input id="ciLocalEnd" value="${esc(info.localEnd)}" maxlength="300"></label></div>
+    <div class="addrbar" data-p="ciLocal" data-a="ciLocalEnd"><button type="button" class="busca" data-busca>Procurar endereço</button><span class="meta" data-res></span></div><div class="addrres" hidden></div>
     <label>Observações sobre a cliente<textarea id="ciNotes" rows="2" maxlength="1000">${esc(info.obs)}</textarea></label>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="primary" id="ciSave">Salvar dados</button><button id="ciNewEv">+ Evento para esta cliente</button><button id="ciNewOrc">+ Orçamento</button></div>
-    <div class="meta" id="ciMsg" hidden>Dados salvos.</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="ciNewEv">+ Evento para esta cliente</button><button id="ciNewOrc">+ Orçamento</button></div>
+    <div class="meta" id="ciMsg">Tudo o que você digitar aqui é salvo automaticamente.</div>
     <div class="tbl"><table class="t"><thead><tr><th>Data</th><th>Serviço</th><th class="num">Valor</th><th>Pagamento</th></tr></thead><tbody>
     ${sorted(c.evs).reverse().map(e=>`<tr class="click" data-edit="${e.id}"><td>${fdate(e.date)}</td><td>${esc(e.title)}${e.place?`<div class="meta">${esc(e.place)}</div>`:""}</td><td class="num">${e.value!=null?brl(e.value):"—"}</td><td>${payTxt(e).replace(/^[^<]*/,"")||"—"}</td></tr>`).join("")||`<tr><td colspan="4" class="meta">Nenhum evento ainda.</td></tr>`}
     </tbody></table></div></div>`;
-  $("ciSave").onclick=async()=>{if(await put("clientes",c.id,{nome:c.nome,tel:$("ciPhone").value.trim(),insta:$("ciInsta").value.trim(),obs:$("ciNotes").value.trim()})){$("ciMsg").hidden=false}};
-  $("ciNewEv").onclick=()=>openForm(null,{client:c.nome,date:today});
-  $("ciNewOrc").onclick=()=>{resetOrc();orc.client=c.nome;orc.phone=info.tel||"";go("orcamentos")};
+
+  $("ciNewEv").onclick=()=>openForm(null,{client:c.nome,date:today,place:info.local||"",addr:info.localEnd||""});
+  $("ciNewOrc").onclick=()=>{resetOrc();orc.client=c.nome;orc.phone=info.tel||"";orc.place=info.local||"";orc.addr=info.localEnd||"";go("orcamentos")};
 }
 $("cSearch").oninput=renderClientes;
-$("cList").onclick=e=>{const b=e.target.closest("[data-c]");if(b){selC=b.dataset.c;renderClientes()}};
+/* ficha do cliente salva sozinha */
+let ciT=null;
+async function ciSalvar(){clearTimeout(ciT);const k=$("cDetail").dataset.cid;if(!k||!$("ciPhone"))return;
+  const v=i=>$(i).value.trim();const lc=clientesLista().find(x=>x.id===k);const old=store.clientes.find(x=>x.id===k)||{};const {id:_,...d}=old;
+  const novo={...d,nome:old.nome||lc?.nome||k,tel:v("ciPhone"),insta:v("ciInsta"),email:v("ciEmail"),doc:v("ciDoc"),end:v("ciEnd"),local:v("ciLocal"),localEnd:v("ciLocalEnd"),obs:v("ciNotes")};
+  if(Object.keys(novo).every(f=>(novo[f]||"")===(old[f]||""))&&old.id)return;
+  $("ciMsg").textContent="Salvando…";
+  if(await put("clientes",k,novo))$("ciMsg").textContent="Salvo automaticamente às "+new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})+"."}
+$("cDetail").addEventListener("input",e=>{if(!e.target.id?.startsWith("ci"))return;clearTimeout(ciT);ciT=setTimeout(ciSalvar,700)});
+$("cDetail").addEventListener("change",e=>{if(e.target.id?.startsWith("ci"))ciSalvar()});
+$("cList").onclick=async e=>{const b=e.target.closest("[data-c]");if(b){await ciSalvar();selC=b.dataset.c;renderClientes()}};
 
 /* ---------- FINANCEIRO ---------- */
 let fM=new Date();fM.setDate(1);
@@ -937,7 +1082,7 @@ function resetOrc(){orc={id:null,client:"",phone:"",date:"",place:"",addr:"",ite
 resetOrc();
 const orcTotal=o=>o.items.reduce((s,i)=>s+(i.q||0)*(i.v||0),0)+(o.frete||0)-(o.desc||0);
 function orcText(o){
-  const L=[`Olá${o.client?", "+o.client.split(" ")[0]:""}! Segue o orçamento da Noeme Gurgel Cerejeiras:`,""];
+  const L=[`Olá${o.client?", "+(o.client.split(" ")[0].length>3?o.client.split(" ")[0]:o.client.trim()):""}! Segue o orçamento da Noeme Gurgel Cerejeiras:`,""];
   if(o.date)L.push("Data do evento: "+fdate(o.date));if(o.place)L.push("Local: "+o.place);if(o.addr)L.push("Endereço: "+o.addr);
   if(o.date||o.place||o.addr)L.push("");
   o.items.forEach(i=>L.push(`• ${i.q}x ${i.n} — ${brl(i.q*i.v)}`));
@@ -947,7 +1092,7 @@ function orcText(o){
 function readOrc(){orc.client=$("oClient").value.trim();orc.phone=$("oPhone").value.trim();orc.date=$("oDate").value;orc.place=$("oPlace").value.trim();orc.addr=$("oAddr").value.trim();orc.frete=money($("oFrete").value);orc.desc=money($("oDesc").value);orc.obs=$("oObs").value.trim()}
 function renderOrc(){
   $("oTitle").textContent=orc.id?"Editar orçamento":"Novo orçamento";
-  $("oClient").value=orc.client;$("oPhone").value=orc.phone;$("oDate").value=orc.date;$("oPlace").value=orc.place;$("oAddr").value=orc.addr;
+  $("oClient").value=orc.client;cliSelMonta(orc.client,"o");$("oCliHint").hidden=true;$("oPhone").value=orc.phone;$("oDate").value=orc.date;$("oPlace").value=orc.place;$("oAddr").value=orc.addr;
   $("oFrete").value=numTxt(orc.frete);$("oDesc").value=numTxt(orc.desc);$("oObs").value=orc.obs;
   $("oProd").innerHTML=`<option value="">Escolher produto…</option>`+precosOptions();
   renderItems();renderOrcList();
@@ -955,7 +1100,8 @@ function renderOrc(){
 function renderItems(){
   $("oItems").innerHTML=orc.items.length?orc.items.map((i,k)=>`<div class="it"><input data-k="${k}" data-f="n" value="${esc(i.n)}" aria-label="Item"><input data-k="${k}" data-f="q" value="${i.q}" inputmode="numeric" aria-label="Quantidade"><input data-k="${k}" data-f="v" value="${numTxt(i.v)}" inputmode="decimal" aria-label="Valor unitário"><button data-rm="${k}" aria-label="Remover item">×</button></div>`).join(""):`<div class="meta">Nenhum item ainda. Escolha um produto da tabela ou adicione um item avulso.</div>`;
   updOrc()}
-function updOrc(){$("oTotal").textContent=brl(orcTotal(orc));$("oPreview").textContent=orcText(orc)}
+function updOrc(){$("oTotal").textContent=brl(orcTotal(orc));$("oPreview").textContent=orcText(orc);clearTimeout(oT);oT=setTimeout(salvarOrc,900)}
+let oT=null;
 function renderOrcList(){
   const l=store.orcamentos.slice().sort((a,b)=>(b.created||0)-(a.created||0));
   $("oList").innerHTML=l.length?l.map(o=>`<div class="ev" style="--c:var(--accent)"><div class="time">${o.date?new Date(o.date+"T12:00").toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"}):"—"}</div>
@@ -969,12 +1115,19 @@ $("oAddFree").onclick=()=>{orc.items.push({n:"",q:1,v:0});renderItems();$("oItem
 $("oItems").addEventListener("input",e=>{const k=e.target.dataset.k;if(k==null)return;const f=e.target.dataset.f;const it=orc.items[k];
   if(f==="n")it.n=e.target.value;if(f==="q")it.q=Math.max(0,parseInt(e.target.value)||0);if(f==="v")it.v=money(e.target.value)||0;updOrc()});
 $("oItems").onclick=e=>{const r=e.target.closest("[data-rm]");if(r){orc.items.splice(+r.dataset.rm,1);renderItems()}};
-$("oNew").onclick=()=>{resetOrc();renderOrc()};
+$("oNew").onclick=async()=>{await salvarOrc();resetOrc();renderOrc();$("oAuto").textContent="Salvo automaticamente enquanto você preenche."};
 function flash(t){$("oMsg").hidden=false;$("oMsg").textContent=t;clearTimeout(flash.t);flash.t=setTimeout(()=>$("oMsg").hidden=true,3000)}
-$("oSave").onclick=async()=>{readOrc();if(!orc.id)orc.id=newId("o");
-  const old=store.orcamentos.find(x=>x.id===orc.id);
-  const data={client:orc.client,phone:orc.phone,date:orc.date,place:orc.place,addr:orc.addr,items:orc.items,frete:orc.frete,desc:orc.desc,obs:orc.obs,status:old?.status||orc.status,eventId:old?.eventId||null,created:old?.created||Date.now()};
-  if(await put("orcamentos",orc.id,data))flash("Orçamento salvo.")};
+const canon=v=>v&&typeof v==="object"?(Array.isArray(v)?"["+v.map(canon).join(",")+"]":"{"+Object.keys(v).filter(k=>v[k]!==undefined&&v[k]!==null&&v[k]!=="").sort().map(k=>k+":"+canon(v[k])).join(",")+"}"):JSON.stringify(v??null);
+/* orçamento salva sozinho: só quando tem cliente ou item, e só se mudou */
+async function salvarOrc(){clearTimeout(oT);if(!orc||!$("oClient"))return;readOrc();
+  if(!orc.client&&!orc.items.some(i=>i.n))return;
+  const old=orc.id?store.orcamentos.find(x=>x.id===orc.id):null;
+  const data={client:orc.client,phone:orc.phone,date:orc.date,place:orc.place,addr:orc.addr,items:orc.items.map(i=>({...i})),frete:orc.frete,desc:orc.desc,obs:orc.obs,status:old?.status||orc.status,eventId:old?.eventId||null,created:old?.created||Date.now()};
+  if(old){const {id:_,...o}=old;if(canon({...o,created:0})===canon({...data,created:0}))return}
+  if(!orc.id)orc.id=newId("o");const id=orc.id;$("oAuto").textContent="Salvando…";
+  if(await put("orcamentos",id,data)){$("oAuto").textContent="Salvo automaticamente às "+new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})+".";$("oTitle").textContent="Editar orçamento";renderOrcList();
+    if(!["oClient","oPhone"].includes(document.activeElement?.id))cliSync(orc.client,{tel:orc.phone})}}
+["oClient","oPhone"].forEach(i=>$(i).addEventListener("blur",()=>{if(orc?.id)cliSync(orc.client,{tel:orc.phone})}));
 /* PDF do orçamento */
 let ramoCache=null;
 function ramoImg(){if(ramoCache)return ramoCache;
@@ -1094,7 +1247,7 @@ $("oCopy").onclick=async()=>{readOrc();const t=orcText(orc);
   catch{const r=document.createRange();r.selectNodeContents($("oPreview"));const s=getSelection();s.removeAllRanges();s.addRange(r);flash("Texto selecionado. Use Copiar do seu aparelho.")}};
 $("oList").addEventListener("change",async e=>{const id=e.target.dataset.st;if(!id)return;const o=store.orcamentos.find(x=>x.id===id);if(o){const {id:_,...d}=o;await put("orcamentos",id,{...d,status:e.target.value})}});
 $("oList").onclick=async e=>{
-  const op=e.target.closest("[data-oopen]");if(op){const o=store.orcamentos.find(x=>x.id===op.dataset.oopen);if(o){orc={...o,items:(o.items||[]).map(i=>({...i}))};renderOrc();scrollTo({top:0,behavior:"smooth"})}return}
+  const op=e.target.closest("[data-oopen]");if(op){await salvarOrc();const o=store.orcamentos.find(x=>x.id===op.dataset.oopen);if(o){resetOrc();orc={...orc,...Object.fromEntries(Object.entries(o).filter(([,v])=>v!=null)),items:(o.items||[]).map(i=>({...i}))};renderOrc();scrollTo({top:0,behavior:"smooth"})}return}
   const ko=e.target.closest("[data-kor]");if(ko){const o=store.orcamentos.find(x=>x.id===ko.dataset.kor);if(o)openContrato({client:o.client,phone:o.phone,servs:(o.items||[]).map(i=>(i.q>1?i.q+" ":"")+i.n),date:o.date,place:o.place,addr:o.addr,value:orcTotal({...o,items:o.items||[]})});return}
   const pf=e.target.closest("[data-opdf]");if(pf){const o=store.orcamentos.find(x=>x.id===pf.dataset.opdf);if(o)baixarPDF({...o,items:o.items||[]});return}
   const dl=e.target.closest("[data-odel]");if(dl){const id=dl.dataset.odel;if(confirmOrc!==id){confirmOrc=id;renderOrcList();return}confirmOrc=null;await del("orcamentos",id);if(orc.id===id){resetOrc();renderOrc()}return}
@@ -1192,7 +1345,7 @@ function renderLocais(){
   const l=store.locais.filter(x=>!q||slug([x.nome,...(x.aliases||[]),x.regiao,x.endereco].join(" ")).includes(q)).sort((a,b)=>(cnt[b.id]||0)-(cnt[a.id]||0)||a.nome.localeCompare(b.nome));
   $("lList").innerHTML=l.length?l.map(x=>`<button class="crow" data-ledit="${x.id}"><span style="min-width:0"><span class="nm">${esc(x.nome)}</span>${x.regiao?` <span class="regchip">${esc(x.regiao)}</span>`:""}<br><span class="meta ${x.endereco?"":"warn"}">${esc(x.endereco||"Sem endereço")}</span></span><span class="meta">${cnt[x.id]||0}×</span></button>`).join(""):`<div class="empty">Nenhum local encontrado.</div>`;
 }
-function openLocal(l,nome){editL=l||null;confirmL=false;l=l||{nome:nome||""};
+function openLocal(l,nome){editL=l||null;confirmL=false;addrLimpa("lModal");l=l||{nome:nome||""};
   $("lTitle").textContent=editL?"Editar local":"Novo local";
   $("lNome").value=l.nome||"";$("lEnd").value=l.endereco||"";$("lReg").value=l.regiao||"";$("lAli").value=(l.aliases||[]).join(", ");$("lObs").value=l.obs||"";
   $("lDel").hidden=!editL;$("lDel").textContent="Excluir";$("lModal").hidden=false;$(editL||!nome?"lNome":"lEnd").focus()}
@@ -1251,15 +1404,37 @@ const SUPABASE_KEY="sb_publishable_Z6_X67_cLvTTy2saQkt8ow_Vgi1cGQT";
 /* ==================================================================== */
 const COLL_PAPEL={admin:Object.keys(store),vendas:["eventos","clientes","orcamentos","precos","locais","config","funcionarios"]};
 const sb=window.supabase?.createClient(SUPABASE_URL,SUPABASE_KEY);
+/* fila de alterações feitas sem internet (fica no aparelho até conseguir enviar) */
+const filaK=()=>"agenda-fila-"+(EU||"");
+function filaLer(){try{return JSON.parse(localStorage.getItem(filaK())||"[]")}catch{return[]}}
+function filaGravar(f){try{localStorage.setItem(filaK(),JSON.stringify(f))}catch{}}
+function filaAdd(op,coll,id,data){const f=filaLer().filter(x=>!(x.coll===coll&&x.id===id));f.push({op,coll,id,data,ts:Date.now()});filaGravar(f);filaStatus()}
+function filaStatus(){const n=filaLer().length;
+  if(n)setSync(false,`Sem internet · ${n} ${n>1?"alterações guardadas":"alteração guardada"} no aparelho, ${n>1?"serão enviadas":"será enviada"} quando a internet voltar`);
+  else if(db===sbDb&&!offline)setSync(true,"Sincronizado na nuvem")}
+let enviando=false;
+async function filaEnviar(){if(enviando||!sb||!EU||offline)return;const f=filaLer();if(!f.length)return;enviando=true;const colls=new Set();
+  try{for(const x of f){colls.add(x.coll);
+      try{if(x.op==="set")await comRetry(()=>sbDb.collection(x.coll).doc(x.id).set(x.data));else await comRetry(()=>sbDb.collection(x.coll).doc(x.id).delete())}
+      catch(e){if(errRede(e)||errAuth(e))break;showErr(e)}
+      filaGravar(filaLer().filter(y=>!(y.coll===x.coll&&y.id===x.id&&y.ts===x.ts)))}}
+  finally{enviando=false;filaStatus()}
+  if(!filaLer().length)colls.forEach(carregar)}
+function comFila(coll,lista){for(const x of filaLer())if(x.coll===coll){lista=lista.filter(r=>r.id!==x.id);if(x.op==="set")lista.push({...x.data,id:x.id})}return lista}
+/* cópia local dos dados para abrir sem internet */
+const copiaK=()=>"agenda-copia-"+(EU||"");
+function copiaGravar(){try{const o={};for(const c of COLL_PAPEL[PAPEL]||[])o[c]=store[c];localStorage.setItem(copiaK(),JSON.stringify(o))}catch{}}
+function copiaLer(){try{const o=JSON.parse(localStorage.getItem(copiaK())||"null");if(!o)return false;for(const c in o)if(c in store)store[c]=comFila(c,o[c]);return true}catch{return false}}
+let copiaT=null;
 function aplicarSnapshot(coll,rows){
-  store[coll]=rows.map(r=>({...r.data,id:r.id}));
-  if(coll==="eventos"){store.eventos=store.eventos.filter(e=>e.date);setSync(true,"Sincronizado na nuvem")}
-  if($("modal").hidden&&$("lModal").hidden&&$("kModal").hidden&&$("pModal").hidden&&!document.activeElement?.closest?.("#v-orcamentos,#v-precos,#cDetail,#v-rotas input,#v-rotas textarea,#v-financeiro input"))renderView();
+  store[coll]=comFila(coll,rows.map(r=>({...r.data,id:r.id})));clearTimeout(copiaT);copiaT=setTimeout(copiaGravar,1500);
+  if(coll==="eventos"){store.eventos=store.eventos.filter(e=>e.date);filaStatus()}
+  if($("modal").hidden&&$("nModal").hidden&&$("lModal").hidden&&$("kModal").hidden&&$("pModal").hidden&&!document.activeElement?.closest?.("#v-orcamentos,#v-precos,#cDetail,#v-rotas input,#v-rotas textarea,#v-financeiro input"))renderView();
   else if(coll==="orcamentos"&&view==="orcamentos")renderOrcList()}
 async function carregar(coll){
   let rows=[],from=0;
   for(;;){const {data,error}=await sb.from("docs").select("id,data").eq("coll",coll).range(from,from+999);
-    if(error){setSync(false,"Erro ao carregar. Recarregue a página.");return}
+    if(error){if(errRede(error)){if(!filaLer().length)setSync(false,"Sem internet · mostrando os dados guardados no aparelho")}else setSync(false,"Erro ao carregar. Recarregue a página.");return}
     rows=rows.concat(data);if(data.length<1000)break;from+=1000}
   aplicarSnapshot(coll,rows)}
 const sbDb={collection:coll=>({doc:id=>({
@@ -1267,20 +1442,26 @@ const sbDb={collection:coll=>({doc:id=>({
   async delete(){const {error}=await sb.from("docs").delete().eq("coll",coll).eq("id",id);if(error)throw error}})})};
 let canal=null;const recarregarT={};
 async function iniciar(session){
-  EU=session.user.id;
-  const {data:p,error}=await sb.from("perfis").select("papel,email").eq("id",EU).single();
+  EU=session.user.id;offline=false;
+  let {data:p,error}=await sb.from("perfis").select("papel,email").eq("id",EU).single();
+  if(error&&errRede(error)){const u=ultimoLer();if(u&&u.id===EU){iniciarOffline(u);return}}
   PAPEL=error?null:p?.papel;
+  if(PAPEL)try{localStorage.setItem("agenda-ultimo",JSON.stringify({id:EU,papel:PAPEL,email:p.email||session.user.email}))}catch{}
   if(!PAPEL||PAPEL==="pendente"){$("gForm").hidden=true;$("gWait").hidden=false;$("gate").hidden=false;return}
   $("gate").hidden=true;$("who").hidden=false;$("whoEmail").textContent=p.email||session.user.email;$("whoPapel").textContent=NOME_PAPEL[PAPEL]||PAPEL;
   VIEWS=POR_PAPEL[PAPEL]||["agenda"];
   const hv=location.hash.slice(1);go(VIEWS.includes(hv)?hv:"agenda");
-  db=sbDb;setSync(false,"Carregando…");
+  db=sbDb;setSync(false,"Carregando…");if(copiaLer())renderView();
   if(PAPEL==="admin")carregarPerfis().then(()=>{if(view==="acessos")renderAcessos()});
   await Promise.all(COLL_PAPEL[PAPEL].map(carregar));
+  filaEnviar();
+  if(canal)return;
   canal=sb.channel("docs-mudancas").on("postgres_changes",{event:"*",schema:"public",table:"docs"},pl=>{
     const coll=(pl.new&&pl.new.coll)||(pl.old&&pl.old.coll);if(!coll||!COLL_PAPEL[PAPEL].includes(coll))return;
     clearTimeout(recarregarT[coll]);recarregarT[coll]=setTimeout(()=>carregar(coll),400)}).subscribe();
-  document.addEventListener("visibilitychange",()=>{if(!document.hidden)COLL_PAPEL[PAPEL].forEach(carregar)});
+  document.addEventListener("visibilitychange",async()=>{if(document.hidden)return;await sb.auth.getSession().catch(()=>{});filaEnviar();COLL_PAPEL[PAPEL].forEach(carregar)});
+  addEventListener("online",()=>{filaEnviar();COLL_PAPEL[PAPEL].forEach(carregar)});
+  setInterval(()=>{if(filaLer().length&&navigator.onLine)filaEnviar()},20000);
 }
 /* tela de login */
 let modoCriar=false;
@@ -1297,11 +1478,28 @@ $("gForm").onsubmit=async e=>{e.preventDefault();const err=t=>{$("gErr").hidden=
   const {data,error}=await sb.auth.signInWithPassword({email,password});$("gBtn").disabled=false;
   if(error){err(/confirm/i.test(error.message)?"Confirme seu e-mail pelo link que enviamos antes de entrar.":"E-mail ou senha incorretos.");return}
   iniciar(data.session)};
-async function sair(){await sb?.auth.signOut();location.hash="";location.reload()}
+async function sair(){if(filaLer().length&&!confirm("Há alterações feitas sem internet que ainda não foram enviadas. Se sair agora, elas ficam guardadas e serão enviadas quando você entrar de novo neste aparelho. Sair mesmo assim?"))return;try{localStorage.removeItem(copiaK());localStorage.removeItem("agenda-ultimo")}catch{}await sb?.auth.signOut().catch(()=>{});location.hash="";location.reload()}
 $("outBtn").onclick=sair;$("gWaitOut").onclick=sair;
 go("agenda");
-if(sb)sb.auth.getSession().then(({data})=>{if(data.session)iniciar(data.session);else $("gEmail").focus()});
+let offline=false;
+function ultimoLer(){try{return JSON.parse(localStorage.getItem("agenda-ultimo")||"null")}catch{return null}}
+/* abre com os dados guardados no aparelho quando não há internet */
+function iniciarOffline(u){EU=u.id;PAPEL=u.papel;offline=true;
+  $("gate").hidden=true;$("who").hidden=false;$("whoEmail").textContent=u.email;$("whoPapel").textContent=NOME_PAPEL[PAPEL]||PAPEL;
+  VIEWS=POR_PAPEL[PAPEL]||["agenda"];go(VIEWS.includes(view)?view:"agenda");db=sbDb;copiaLer();renderView();
+  setSync(false,filaLer().length?"Sem internet · alterações guardadas no aparelho":"Sem internet · mostrando os dados guardados no aparelho");
+  const volta=async()=>{if(!offline){removeEventListener("online",volta);clearInterval(vt);return}const {data,error}=await sb.auth.getSession().catch(e=>({data:{},error:e}));if(data?.session){removeEventListener("online",volta);clearInterval(vt);iniciar(data.session)}else if(navigator.onLine&&!errRede(error)){location.reload()}};
+  addEventListener("online",volta);const vt=setInterval(()=>{if(navigator.onLine)volta()},15000)}
+function temSessaoGuardada(){try{return Object.keys(localStorage).some(k=>/^sb-.*-auth-token$/.test(k))}catch{return false}}
+if(sb){const u=ultimoLer(),podeOff=()=>u&&temSessaoGuardada();
+  if(podeOff()&&!navigator.onLine)iniciarOffline(u);
+  const t=setTimeout(()=>{if(!EU&&podeOff())iniciarOffline(u)},4000);
+  sb.auth.getSession().then(({data,error})=>{clearTimeout(t);if(data.session){iniciar(data.session);return}
+    if(offline&&errRede(error))return;if(!offline&&podeOff()&&errRede(error)){iniciarOffline(u);return}
+    if(offline){location.reload();return}
+    $("gEmail").focus()}).catch(()=>{clearTimeout(t);if(!offline&&podeOff())iniciarOffline(u);else if(!offline)$("gEmail").focus()})}
 else{$("gErr").hidden=false;$("gErr").textContent="A agenda ainda não foi configurada: faltam os dados do Supabase no arquivo."}
+if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 </body>
 </html>
